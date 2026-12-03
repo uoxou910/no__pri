@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "フレカ置き場 - のあ",
+  "short_name": "フレカ置き場 - のあ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "ja"
+}
