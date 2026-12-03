@@ -1047,3 +1047,11 @@ body[data-page="edit"] .admin-shell .search:focus-within {
 @supports (content-visibility:auto) {
  .card-picture > img, .admin-image > img {content-visibility:auto;}
 }
+
+/* Phone full-card viewer: slightly crop the decorative side margins, keep QR centered. */
+@media (max-width:699px) and (orientation:portrait) {
+ body #overlay,
+ body #picture-modal {padding:0;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+ body #overlay > img,
+ body #picture-modal > img {width:108vw;max-width:none;height:auto;max-height:85dvh;object-fit:contain;justify-self:center;align-self:center;}
+}
