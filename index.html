@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches){document.querySelector('meta[name="viewport"]').setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');}})();</script><meta name="theme-color" content="#ffffff"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>フレカ置き場 - のあ</title><link rel="stylesheet" href="assets/style.css?v=mobile-card-zoom-20261204"><meta name="freca-release" content="20261204-auto-refresh"></head><body data-page="view"><div id="app"></div><script src="assets/config.js?v=site-c-gas-cutover-20261123"></script><script src="assets/core.js?v=site-c-admin-selector-fix-20261123"></script><script src="assets/view.js?v=auto-refresh-20261204"></script><script>(function(){
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(function(){if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches){document.querySelector('meta[name="viewport"]').setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');}})();</script><meta name="theme-color" content="#ffffff"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>フレカ置き場 - のあ</title><link rel="stylesheet" href="assets/style.css?v=20261204.01"><meta name="freca-release" content="20261204.01"></head><body data-page="view"><div id="app"></div><script src="assets/config.js?v=20261204.01"></script><script src="assets/core.js?v=20261204.01"></script><script src="assets/view.js?v=20261204.01"></script><script>(function(){
  'use strict';
  const page=new URL('index.html',location.href);
  const installed=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
@@ -7,13 +7,13 @@
  const current=hash(signature(document));
  let checking=false,lastCheck=0;
  function reload(target){
-  const url=new URL(location.href);
+  const url=new URL(page);
   url.searchParams.set('_freca_refresh',Date.now().toString(36));
   if(target)url.searchParams.set('_freca_release',target);else url.searchParams.delete('_freca_release');
   location.replace(url.href);
  }
  async function check(){
-  if(!installed()||document.visibilityState==='hidden'||checking||Date.now()-lastCheck<5000)return;
+  if(document.visibilityState==='hidden'||checking||Date.now()-lastCheck<5000)return;
   checking=true;lastCheck=Date.now();
   try{
    const url=new URL(page);url.searchParams.set('_freca_check',Date.now().toString(36));
