@@ -1065,3 +1065,10 @@ body[data-page="edit"] .admin-shell .search:focus-within {
   min-width:0;
  }
 }
+
+/* Match Site A's mobile bottom bar height only. */
+@media (max-width:699px) {
+ body[data-page="view"] .bottom-nav {height:calc(65px + env(safe-area-inset-bottom,0px))!important;}
+ body[data-page="view"] .bottom-nav-inner {height:65px!important;}
+ body[data-page="view"] {padding-bottom:calc(89px + env(safe-area-inset-bottom,0px))!important;}
+}
