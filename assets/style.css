@@ -1220,8 +1220,12 @@ body[data-page="view"].apple-design #full-image {transform-origin:center center;
   -webkit-background-clip:border-box;background-clip:border-box;filter:none;
  }
  body[data-page="view"].apple-design .bottom-char .nav-label::after {
-  content:"";position:absolute;left:-4px;right:-4px;bottom:-5px;height:4px;
-  border-radius:999px;background:var(--item-background,var(--item-color,#575279));
+  content:"";position:absolute;left:-3px;right:-3px;bottom:-4px;height:2px;
+  border-radius:999px;
+  background:var(--item-background,var(--item-color,#575279));
+  background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,0) 85%),var(--item-background,var(--item-color,#575279));
+  box-shadow:0 1px 3px rgba(87,82,121,.12),inset 0 .5px 0 rgba(255,255,255,.45);
+  opacity:.86;
  }
  body[data-page="view"].apple-design .bottom-all .nav-label::after {content:none;}
 }
