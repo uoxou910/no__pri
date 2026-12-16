@@ -1207,3 +1207,21 @@ body[data-page="view"].apple-design #full-image {transform-origin:center center;
 
 /* Match A's installed-app rendering without changing the legacy mode. */
 @media(max-width:699px){body[data-page="view"].apple-design .card-picture > img{content-visibility:visible!important;}}
+
+/* Trial navigation: uniform text, character-colored underline only. */
+@media(max-width:699px){
+ body[data-page="view"].apple-design .bottom-nav :is(.bottom-all,.bottom-char),
+ body[data-page="view"].apple-design .bottom-nav :is(.bottom-all,.bottom-char).active {
+  color:#575279!important;
+ }
+ body[data-page="view"].apple-design .bottom-nav .nav-label {
+  position:relative;display:inline-block;color:#575279!important;
+  -webkit-text-fill-color:#575279!important;background:none!important;
+  -webkit-background-clip:border-box;background-clip:border-box;filter:none;
+ }
+ body[data-page="view"].apple-design .bottom-char .nav-label::after {
+  content:"";position:absolute;left:-4px;right:-4px;bottom:-5px;height:4px;
+  border-radius:999px;background:var(--item-background,var(--item-color,#575279));
+ }
+ body[data-page="view"].apple-design .bottom-all .nav-label::after {content:none;}
+}
