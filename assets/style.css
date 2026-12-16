@@ -1073,6 +1073,64 @@ body[data-page="edit"] .admin-shell .search:focus-within {
  body[data-page="view"] {padding-bottom:calc(89px + env(safe-area-inset-bottom,0px))!important;}
 }
 
+/* Five equal slots and four equal gaps; retain horizontal character paging. */
+@media (max-width:699px) {
+ body[data-page="view"].apple-design .bottom-nav-inner {gap:2px;}
+ body[data-page="view"].apple-design .bottom-nav-inner > .bottom-all {
+  flex:0 0 calc((100% - 8px) / 5);
+  width:calc((100% - 8px) / 5);
+  min-width:0;
+ }
+ body[data-page="view"].apple-design .nav-slide {gap:2px;}
+ body[data-page="view"].apple-design .nav-slide > .bottom-char {
+  flex:0 0 calc((100% - 6px) / 4);
+  width:calc((100% - 6px) / 4);
+ }
+}
+
+/* Site A public mobile: floating, restrained liquid-glass character navigation. */
+@media (max-width:699px) {
+ body[data-page="view"].apple-design .bottom-nav {
+  left:22.5px;right:22.5px;bottom:calc(6px + env(safe-area-inset-bottom,0px));
+  height:65px!important;padding:0;border-radius:999px;
+  border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(20px) saturate(1.45);
+  backdrop-filter:blur(20px) saturate(1.45);
+  box-shadow:0 5px 22px rgba(43,35,52,.14),0 1px 3px rgba(43,35,52,.07),inset 0 1px 1px rgba(255,255,255,.9);
+ }
+ body[data-page="view"].apple-design .bottom-nav-inner {height:100%!important;padding:6px;gap:2px;}
+ body[data-page="view"].apple-design .bottom-all,
+ body[data-page="view"].apple-design .bottom-char {
+  height:100%;min-height:0;padding:4px 1px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:999px!important;
+  font-size:13px;line-height:1.2;font-weight:600;white-space:nowrap;
+  color:var(--item-color,#736e7a);
+ }
+ body[data-page="view"].apple-design .bottom-all.active,
+ body[data-page="view"].apple-design .bottom-char.active {
+  background:rgba(103,94,113,.10)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.6)!important;
+  font-weight:700;color:var(--item-color,#736e7a);
+ }
+ body[data-page="view"].apple-design .bottom-all::after,
+ body[data-page="view"].apple-design .bottom-char::after {content:none;}
+ body[data-page="view"].apple-design .bottom-nav .nav-label {color:var(--item-color,#736e7a);filter:brightness(.70);}
+ @supports ((-webkit-background-clip:text) or (background-clip:text)) {
+  body[data-page="view"].apple-design .bottom-nav .nav-label {
+   background:var(--item-background,var(--item-color,#736e7a));
+   -webkit-background-clip:text;background-clip:text;
+   -webkit-text-fill-color:transparent;color:transparent;
+  }
+ }
+ body[data-page="view"].apple-design {padding-bottom:calc(95px + env(safe-area-inset-bottom,0px))!important;}
+}
+@media (max-width:699px) and (prefers-reduced-transparency:reduce) {
+ body[data-page="view"].apple-design .bottom-nav {background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none;}
+}
+
+
 /* Apple-inspired public gallery design. */
 body[data-page="view"].apple-design {
  --apple-ease:cubic-bezier(.22,1,.36,1);
@@ -1147,5 +1205,5 @@ body:not(.apple-design) .apple-nav-lens {display:none!important;}
 
 body[data-page="view"].apple-design #full-image {transform-origin:center center;}
 
-/* Preserve each site's original bottom-bar dimensions and character colors. */
-body[data-page="view"].apple-design .apple-nav-lens {background:rgba(255,255,255,.66);}
+/* Match A's installed-app rendering without changing the legacy mode. */
+@media(max-width:699px){body[data-page="view"].apple-design .card-picture > img{content-visibility:visible!important;}}
