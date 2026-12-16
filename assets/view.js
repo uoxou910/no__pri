@@ -40,6 +40,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);})
 const navRoot=$('#character-navigation');
 const nav=buildCharacterNav(c=>{character=c;render();},{colors});navRoot.innerHTML=nav.html;const navActions=nav.init(navRoot);
 const trialButton=$('#apple-design-toggle'),navInner=navRoot.querySelector('.bottom-nav-inner');
+if(navInner)navInner.querySelectorAll('.bottom-all,.bottom-char').forEach(btn=>{const label=document.createElement('span');label.className='nav-label';label.textContent=btn.textContent;btn.replaceChildren(label);});
 const lens=document.createElement('span');lens.className='apple-nav-lens';lens.setAttribute('aria-hidden','true');navInner?.prepend(lens);
 function updateLens(){
  if(!appleTrial||!navInner||!navInner.clientWidth){lens.classList.remove('ready');return;}
@@ -51,6 +52,7 @@ function updateLens(){
 }
 function applyTrial(){
  document.body.classList.toggle('apple-design',appleTrial);
+ document.documentElement.classList.toggle('is-installed-webapp',appleTrial&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches));
  trialButton.textContent=appleTrial?'従来デザインに戻す':'Apple風デザインを試す';
  trialButton.setAttribute('aria-pressed',String(appleTrial));updateLens();
 }
