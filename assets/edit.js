@@ -1,9 +1,21 @@
 (()=>{'use strict';const S=window.SiteD,{$,$$,esc,norm,api,toast,chars,DEFAULT_COLORS,cleanColor,cardImage,uuid}=S;
-// PC only: keep the mobile upload path and original image bytes unchanged.
+// Keep image bytes unchanged; cap parallel requests to limit mobile memory usage.
 const desktopCardUpload=()=>matchMedia('(min-width:700px) and (any-pointer:fine)').matches;
-// Keep only one next-file payload in memory while a previous request is running.
-function prepareCardFile(read,file){
- return Promise.resolve().then(()=>read(file)).then(data=>({ok:true,data}),error=>({ok:false,error}));
+async function runCardUploadQueue(rows,upload,progress,limit=desktopCardUpload()?3:2){
+ if(!rows.length)return;
+ let next=0,done=0,failed=false,firstError;
+ progress(0,rows.length);
+ const worker=async()=>{
+  while(!failed){
+   const index=next++;
+   if(index>=rows.length)return;
+   try{await upload(rows[index],index);progress(++done,rows.length);}
+   catch(error){if(!failed){failed=true;firstError=error;}}
+  }
+ };
+ // Drain in-flight requests before saving metadata or surfacing an error.
+ await Promise.all(Array.from({length:Math.min(limit,rows.length)},worker));
+ if(failed)throw firstError;
 }
 function readCardDataURL(file){
  return new Promise((resolve,reject)=>{
@@ -458,7 +470,7 @@ function openCardForm(id=''){
  function paint(){
   const area=$('#upload-entries');
   area.innerHTML=rows.map((row,i)=>{
-   const img=row.image?'<img src="'+esc(row.image)+'" alt="画像プレビュー"'+(desktopCardUpload()?' loading="lazy" decoding="async"':'')+'>':'<span>画像なし</span>';
+   const img=row.image?'<img src="'+esc(row.image)+'" alt="画像プレビュー" loading="lazy" decoding="async">':'<span>画像なし</span>';
    return '<div class="upload-entry" data-entry="'+esc(row.key)+'">'+
     '<div class="upload-thumb">'+img+'</div>'+
     '<div class="upload-fields">'+
@@ -545,30 +557,33 @@ function openCardForm(id=''){
     }
     successes=1;
    }else{
-    const desktop=desktopCardUpload(),inlineNames=desktop&&S.isMigrated();
-    let ahead=null;
-    for(const [i,row] of valid.entries()){
-     button.textContent='アップロード中 '+(i+1)+'/'+valid.length;
+    const inlineNames=S.isMigrated(),uploaded=[],failures=[];
+    // Migrated GAS appends each card under a script lock, so independent
+    // image uploads can run in parallel. Keep legacy writes serial.
+    await runCardUploadQueue(valid,async(row,i)=>{
      try{
-      const current=ahead||prepareCardFile(readCardDataURL,row.file);
-      ahead=desktop&&i+1<valid.length?prepareCardFile(readCardDataURL,valid[i+1].file):null;
-      const ready=await current;
-      if(!ready.ok)throw ready.error;
+      const data=await readCardDataURL(row.file);
       const result=await adminApi('upload',{
-       filename:row.file.name,mimeType:row.file.type||'image/png',data:ready.data,
+       filename:row.file.name,mimeType:row.file.type||'image/png',data,
        ...(inlineNames?{chara:row.chara,code:row.code}:{})
       });
       const added=S.normalizeCard(result?.card??result);
       if(!added?.id)throw Error('アップロード結果のフレカIDが取得できません');
-      db.cards.unshift(added);
-      // Migrated GAS accepts names in the upload. Verify its returned card;
-      // retain the original update path if an older deployment ignored them.
+      uploaded.push({card:added,index:i});
+      // Verify the returned card; older deployments may require a separate update.
       if(!inlineNames||added.chara!==row.chara||added.code!==row.code)
        await adminApi('update',{id:added.id,chara:row.chara,code:row.code});
       added.chara=row.chara;added.code=row.code;
       successes++;
-     }catch(error){errorList.push((i+1)+'件目: '+error.message);}
-    }
+     }catch(error){failures.push({index:i,message:error.message});}
+    },(done,total)=>{button.textContent='アップロード中 '+done+'/'+total;},
+    inlineNames?(desktopCardUpload()?3:2):1);
+    // Newest server-created card first, even when uploads finish out of order.
+    const createdTime=entry=>Date.parse(entry.card.created_at||entry.card.updated_at)||0;
+    uploaded.sort((a,b)=>(inlineNames?createdTime(b)-createdTime(a):0)||b.index-a.index);
+    db.cards.unshift(...uploaded.map(entry=>entry.card));
+    failures.sort((a,b)=>a.index-b.index);
+    errorList.push(...failures.map(entry=>(entry.index+1)+'件目: '+entry.message));
    }
    markChanged();draw();
    if(!errorList.length){
