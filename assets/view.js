@@ -1,4 +1,8 @@
 (async()=>{'use strict';const S=window.SiteD,{ $, $$, esc,norm,api,cardImage,buildCharacterNav,theme,toast}=S;
+const layoutKey='freca_site_c_layout_v1';
+let listMode=false;
+try{listMode=localStorage.getItem(layoutKey)==='list';}catch(_){}
+
 function thumbUrl(url,size='w480'){
  const src=String(url||'');
  const id=src.match(/[?&]id=([a-zA-Z0-9_-]+)/)?.[1]||
@@ -10,7 +14,7 @@ function thumbUrl(url,size='w480'){
 function loadZoomImage(card,picture){
  const img=$('#full-image'),original=card.image_url,local=offline?.imageURL(card);
  const listImg=picture.querySelector('img');
- const candidates=[...new Set([local!==original?local:null,thumbUrl(original,'w1600'),original,listImg?.currentSrc,thumbUrl(original)].filter(Boolean))];
+ const candidates=[...new Set([local!==original?local:null,thumbUrl(original,'w1600'),original,thumbUrl(original),listImg?.currentSrc].filter(Boolean))];
  let index=0;
  img.style.visibility='hidden';
  const active=()=>!zoomOverlay.classList.contains('hidden')&&!zoomOverlay.classList.contains('apple-zoom-closing');
@@ -37,7 +41,7 @@ function dateUpdate(){
 const DESIGN_KEY='no__pri_apple_design_trial_v1';
 let appleTrial=true;try{appleTrial=localStorage.getItem(DESIGN_KEY)!=='off';}catch(_){}
 document.body.classList.toggle('apple-design',appleTrial);
-$('#app').innerHTML=`<header class="app-header"><div class="title-bar"><div class="header-inner"><div class="app-title">${esc(window.FRECA_CONFIG?.appName||'フレカ置き場')}</div><div class="view-header-actions"><span class="header-date" id="update"></span><button class="hamburger" id="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false"><svg class="hamburger-lines" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="2"/><rect x="2" y="11" width="20" height="2"/><rect x="2" y="17" width="20" height="2"/></svg></button></div></div></div></header><div class="menu-scrim" id="menu-scrim"></div><nav class="hamburger-panel" id="hamburger-panel" aria-label="メニュー"><a href="edit.html">管理画面へ切替</a><a href="./?refresh=1" data-freca-refresh>再読み込み</a><a href="#" id="offline-save">オフライン保存</a><a href="#" id="offline-clear" hidden style="display:none">保存データを削除</a><div id="offline-status" role="status" aria-live="polite" style="padding:8px 16px;font-size:12px;color:#736e7a;line-height:1.6"></div><button type="button" id="apple-design-toggle"></button><div class="freca-build" style="margin-top:auto;padding:12px 16px 0;color:#99939f;font-size:10px;line-height:1.4;font-weight:400;text-align:left">Build ${document.querySelector('meta[name="freca-release"]')?.content||'不明'}</div></nav><button class="drawer-close" id="drawer-close" type="button" aria-label="メニューを閉じる" aria-hidden="true">×</button><div class="container search-dock"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg><input id="query" type="search" placeholder="コーデ名で検索" autocomplete="off" spellcheck="false"></label></div><div id="character-navigation"></div><main class="container"><div class="card-grid animated-grid" id="grid"></div><div class="infinite-loader" id="infinite-loader" role="status" aria-live="polite" hidden><span class="infinite-loader-dot" aria-hidden="true"></span>続きを表示中…</div></main><div class="overlay hidden" id="overlay"><img id="full-image" alt="フレカ拡大"><button class="overlay-close" id="close" aria-label="閉じる">×</button></div>`;
+$('#app').innerHTML=`<header class="app-header"><div class="title-bar"><div class="header-inner"><div class="app-title">${esc(window.FRECA_CONFIG?.appName||'フレカ置き場')}</div><div class="view-header-actions"><span class="header-date" id="update"></span><button class="hamburger" id="menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false"><svg class="hamburger-lines" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="5" width="20" height="2"/><rect x="2" y="11" width="20" height="2"/><rect x="2" y="17" width="20" height="2"/></svg></button></div></div></div></header><div class="menu-scrim" id="menu-scrim"></div><nav class="hamburger-panel" id="hamburger-panel" aria-label="メニュー"><a href="edit.html">管理画面へ切替</a><button type="button" id="public-layout-toggle">${listMode?'サムネイル表示に切替':'リスト表示に切替'}</button><a href="./?refresh=1" data-freca-refresh>再読み込み</a><a href="#" id="offline-save">オフライン保存</a><a href="#" id="offline-clear" hidden style="display:none">保存データを削除</a><div id="offline-status" role="status" aria-live="polite" style="padding:8px 16px;font-size:12px;color:#736e7a;line-height:1.6"></div><button type="button" id="apple-design-toggle"></button><div class="freca-build" style="margin-top:auto;padding:12px 16px 0;color:#99939f;font-size:10px;line-height:1.4;font-weight:400;text-align:left">Build ${document.querySelector('meta[name="freca-release"]')?.content||'不明'}</div></nav><button class="drawer-close" id="drawer-close" type="button" aria-label="メニューを閉じる" aria-hidden="true">×</button><div class="container search-dock"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg><input id="query" type="search" placeholder="コーデ名で検索" autocomplete="off" spellcheck="false"></label></div><div id="character-navigation"></div><main class="container"><div class="card-grid animated-grid" id="grid"></div><div class="infinite-loader" id="infinite-loader" role="status" aria-live="polite" hidden><span class="infinite-loader-dot" aria-hidden="true"></span>続きを表示中…</div></main><div class="overlay hidden" id="overlay"><img id="full-image" alt="フレカ拡大"><button class="overlay-close" id="close" aria-label="閉じる">×</button></div>`;
 const menuBtn=$('#menu-toggle'),menuPanel=$('#hamburger-panel'),menuScrim=$('#menu-scrim');
 const drawerClose=$('#drawer-close');
 function positionClose(){const r=menuBtn.getBoundingClientRect();Object.assign(drawerClose.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});}
@@ -79,12 +83,27 @@ window.addEventListener('resize',updateLens,{passive:true});applyTrial();
 
 // Keep the data load single-shot, but progressively append visible DOM cards.
 // At six columns each append is four full rows (24 cards); otherwise 20.
-const grid=$('#grid'),loadTrigger=$('#infinite-loader');
+const grid=$('#grid'),loadTrigger=$('#infinite-loader'),layoutToggle=$('#public-layout-toggle');
+grid.classList.toggle('freca-list-mode',listMode);
+layoutToggle.onclick=()=>{
+ listMode=!listMode;
+ try{localStorage.setItem(layoutKey,listMode?'list':'grid');}catch(_){}
+ grid.classList.toggle('freca-list-mode',listMode);
+ layoutToggle.textContent=listMode?'サムネイル表示に切替':'リスト表示に切替';
+ toggleMenu(false);
+ window.scrollTo({top:0,behavior:'instant'});
+ render();
+};
 let filteredCards=[],renderedCount=0;
-const batchSize=()=>wideGrid.matches?24:12;
+const batchSize=()=>listMode?24:wideGrid.matches?24:12;
 function cardMarkup(x,i,offset){
  const saved=offline?.isSaved(x),local=offline?.imageURL(x);
  const src=saved?local:(thumbUrl(x.image_url));
+ if(listMode){
+  const listSrc=saved?src:thumbUrl(x.image_url,'w160');
+  const image=!listSrc?'<div class="empty-image" aria-hidden="true"></div>':(offset+i)<2?`<img src="${esc(listSrc)}" alt="${esc(x.code)}" loading="eager" fetchpriority="high" decoding="async">`:cardImage(listSrc,x.code);
+  return `<article class="freca-card" data-id="${esc(x.id)}"><div class="card-picture" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.chara+' '+x.code)}を拡大">${image}</div><div class="card-detail"><div class="card-chara">${esc(x.chara)}</div><div class="card-code">${esc(x.code)}</div></div><div class="freca-row-actions"><span class="offline-saved-check"${saved?'':' hidden'} title="オフライン保存済み" aria-label="オフライン保存済み"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg></span></div></article>`;
+ }
  return `<article class="freca-card" data-id="${esc(x.id)}" style="--stagger:${Math.min(i,9)*32}ms"><div class="card-picture" data-id="${esc(x.id)}">${(offset+i)<2&&src?`<img src="${esc(src)}" alt="${esc(x.code)}" loading="eager" fetchpriority="high" decoding="async">`:cardImage(src,x.code)}<span class="offline-saved-check"${saved?'':' hidden'} title="オフライン保存済み" aria-label="オフライン保存済み"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg></span></div><div class="card-detail"><div class="card-chara">${esc(x.chara)}</div><div class="card-code">${esc(x.code)}</div></div></article>`;
 }
 function maybeLoadNext(){
@@ -125,12 +144,16 @@ wideGrid.addEventListener('change',()=>{
  if(renderedCount<filteredCards.length&&renderedCount%batchSize())appendNextBatch();
 });
 grid.addEventListener('click',event=>{
- const picture=event.target.closest('.card-picture');
+ const picture=event.target.closest('.card-picture')||(listMode?event.target.closest('.freca-card')?.querySelector('.card-picture'):null);
  if(!picture||!grid.contains(picture))return;
  const card=cards.find(x=>String(x.id)===picture.dataset.id);
  if(!card?.image_url)return;
  openZoom();
  loadZoomImage(card,picture);
+});
+grid.addEventListener('keydown',event=>{
+ if(!listMode||!event.target.matches('.card-picture')||!['Enter',' '].includes(event.key))return;
+ event.preventDefault();event.target.click();
 });
 let searchTimer;
 $('#query').addEventListener('input',e=>{
@@ -225,7 +248,7 @@ $('#close').onclick=closeZoom;zoomOverlay.onclick=e=>{if(e.target.id==='overlay'
 function updateSavedChecks(){
  const byId=new Map(cards.map(c=>[String(c.id),c]));
  grid.querySelectorAll('.card-picture').forEach(p=>{
-  const card=byId.get(p.dataset.id),badge=p.querySelector('.offline-saved-check');
+  const card=byId.get(p.dataset.id),badge=p.closest('.freca-card')?.querySelector('.offline-saved-check');
   if(badge)badge.hidden=!card||!offline?.isSaved(card);
  });
 }
