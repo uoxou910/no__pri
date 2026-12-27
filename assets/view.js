@@ -1,9 +1,28 @@
 (async()=>{'use strict';const S=window.SiteD,{ $, $$, esc,norm,api,cardImage,buildCharacterNav,theme,toast}=S;
-function thumbUrl(url){
+function thumbUrl(url,size='w480'){
  const src=String(url||'');
  const id=src.match(/[?&]id=([a-zA-Z0-9_-]+)/)?.[1]||
   src.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1];
- return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w480':src;
+ return id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz='+size:src;
+}
+// Drive's file-view and download URLs can fail in an <img> on mobile Safari.
+ // Request the same thumbnail endpoint as the working list, at a larger size.
+function loadZoomImage(card,picture){
+ const img=$('#full-image'),original=card.image_url,local=offline?.imageURL(card);
+ const listImg=picture.querySelector('img');
+ const candidates=[...new Set([local!==original?local:null,thumbUrl(original,'w1600'),original,listImg?.currentSrc,thumbUrl(original)].filter(Boolean))];
+ let index=0;
+ img.style.visibility='hidden';
+ const active=()=>!zoomOverlay.classList.contains('hidden')&&!zoomOverlay.classList.contains('apple-zoom-closing');
+ const cleanup=()=>{img.onload=null;img.onerror=null;};
+ const next=()=>{
+  if(!active()){cleanup();return;}
+  if(index>=candidates.length){cleanup();closeZoom();toast('画像を読み込めませんでした');return;}
+  img.src=candidates[index++];
+ };
+ img.onload=()=>{cleanup();img.style.visibility='';};
+ img.onerror=next;
+ next();
 }
 function initialPublicColors(){return S.readColors();}
 const offline=window.FrecaOffline;
@@ -110,8 +129,8 @@ grid.addEventListener('click',event=>{
  if(!picture||!grid.contains(picture))return;
  const card=cards.find(x=>String(x.id)===picture.dataset.id);
  if(!card?.image_url)return;
- $('#full-image').src=offline?.imageURL(card)||card.image_url;
  openZoom();
+ loadZoomImage(card,picture);
 });
 let searchTimer;
 $('#query').addEventListener('input',e=>{
@@ -228,15 +247,17 @@ function updateOfflineStatus(s=offline?.stats()){
 }
 // Sort only the public list by the original registration date. Unknown dates
 // stay at the end in source order; edits never change registration order.
-function newestRegisteredCards(rows){
+function newestRegisteredCards(rows,alreadyNewestFirst=false){
+ // Prefer registration time; legacy GAS rows may only expose an update time.
  return rows.map((card,index)=>{
-  const time=Date.parse(card.created_at||'');
-  return {card,index,time:Number.isFinite(time)?time:-Infinity};
- }).sort((a,b)=>a.time===b.time?a.index-b.index:b.time-a.time).map(entry=>entry.card);
+  const created=Date.parse(card.created_at||'');
+  const updated=Date.parse(card.updated_at||'');
+  return {card,index,time:Number.isFinite(created)?created:Number.isFinite(updated)?updated:-Infinity};
+ }).sort((a,b)=>a.time===b.time?(alreadyNewestFirst?a.index-b.index:b.index-a.index):b.time-a.time).map(entry=>entry.card);
 }
-function normalizePublicCards(rows){return newestRegisteredCards(rows.filter(x=>x&&typeof x.code==='string'&&x.visible!==false&&x.hidden!==true));}
-function applyData(d){
- const next=normalizePublicCards(Array.isArray(d.cards)?d.cards:[]);
+function normalizePublicCards(rows,alreadyNewestFirst=false){return newestRegisteredCards(rows.filter(x=>x&&typeof x.code==='string'&&x.visible!==false&&x.hidden!==true),alreadyNewestFirst);}
+function applyData(d,alreadyNewestFirst=false){
+ const next=normalizePublicCards(Array.isArray(d.cards)?d.cards:[],alreadyNewestFirst);
  const changed=JSON.stringify(cards)!==JSON.stringify(next);
  cards=next;
  if(d.colors&&typeof d.colors==='object'){
@@ -281,7 +302,7 @@ if(offline){
  void offline.register().catch(()=>{});
  cached=await offline.read();updateOfflineStatus();
  navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(offline.stats().enabled)render();});
- if(cached)applyData(cached);
+ if(cached)applyData(cached,true);
 }
 const ok=await refreshOnline();
 if(!ok&&!cached){
