@@ -165,9 +165,15 @@ function updateOfflineStatus(s=offline?.stats()){
  $('#offline-clear').style.display=s.enabled?'':'none';
  $('#offline-status').textContent=(s.enabled||s.busy?s.count+' / '+s.total+'枚　':'')+(s.info||'')+(!navigator.onLine?'　オフライン':'');
 }
-function normalizePublicCards(rows){return rows.filter(x=>x&&typeof x.code==='string'&&x.visible!==false&&x.hidden!==true)
- .map((card,index)=>({card,index,time:Date.parse(card.created_at||card.updated_at||'')}))
- .sort((a,b)=>(Number.isFinite(b.time)?b.time:0)-(Number.isFinite(a.time)?a.time:0)||b.index-a.index).map(x=>x.card);}
+// Sort only the public list by the original registration date. Unknown dates
+// stay at the end in source order; edits never change registration order.
+function newestRegisteredCards(rows){
+ return rows.map((card,index)=>{
+  const time=Date.parse(card.created_at||'');
+  return {card,index,time:Number.isFinite(time)?time:-Infinity};
+ }).sort((a,b)=>a.time===b.time?a.index-b.index:b.time-a.time).map(entry=>entry.card);
+}
+function normalizePublicCards(rows){return newestRegisteredCards(rows.filter(x=>x&&typeof x.code==='string'&&x.visible!==false&&x.hidden!==true));}
 function applyData(d){
  const next=normalizePublicCards(Array.isArray(d.cards)?d.cards:[]);
  const changed=JSON.stringify(cards)!==JSON.stringify(next);
